@@ -4,9 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jojos Taktiktraining</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* Ältere WebViews (z. B. Android 7, Chrome 64) kennen "gap" bei Flexbox noch nicht (erst ab Chrome 84).
+   Test: Flex-Container mit gap; ist er höher als 0, wird gap unterstützt. Sonst Klasse no-flexgap setzen. */
+(function () {
+  var d = document.createElement("div");
+  d.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute";
+  d.appendChild(document.createElement("div")); d.appendChild(document.createElement("div"));
+  document.documentElement.appendChild(d);
+  if (d.scrollHeight !== 1) document.documentElement.className += " no-flexgap";
+  document.documentElement.removeChild(d);
+})();
+</script>
+<style>
+/* Ersatz-Abstände nur für Browser ohne Flexbox-gap (Werte wie die gap-Angaben weiter unten) */
+.no-flexgap .board > * + *, .no-flexgap .tab > * + * { margin-left: 8px; }
+.no-flexgap .board > * + * { margin-left: 14px; }
+.no-flexgap .tabrow > * + * { margin-left: 4px; }
+.no-flexgap .answer > * + * { margin-left: 8px; }
+.no-flexgap .tools > * { margin: 4px 4px 0 0; }
+.no-flexgap .chain > * { margin: 3px 4px 3px 0; }
+.no-flexgap footer > * { margin: 5px 20px 5px 0; }
+.no-flexgap .gamebar > * { margin: 5px 22px 5px 0; }
+</style>
 <style>
 /* Layout: Rasen-Kopfband mit Anzeigetafel, darunter Registerkarten wie Spielabschnitte, Aufgabenkarten im Raster */
 :root {
@@ -48,17 +69,17 @@
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
 /* ---------- Kopfband ---------- */
-.pitch { background: repeating-linear-gradient(90deg, var(--pitch) 0 72px, var(--pitch-2) 72px 144px); color: var(--pitch-ink); }
+.pitch { background: repeating-linear-gradient(90deg, var(--pitch) 0, var(--pitch) 72px, var(--pitch-2) 72px, var(--pitch-2) 144px); color: var(--pitch-ink); }
 .pitch .wrap { padding-block: 22px 20px; }
-.pitch-inner { position: relative; border: 2px solid rgba(255,255,255,.85); border-radius: 4px; padding: 18px 22px; display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: center; }
+.pitch-inner { position: relative; border: 2px solid rgba(255,255,255,.85); border-radius: 4px; padding: 18px 22px; display: grid; grid-template-columns: 1fr auto; grid-gap: 16px 24px; gap: 16px 24px; align-items: center; }
 .pitch-inner::before, .pitch-inner::after { content: ""; position: absolute; top: 50%; width: 34px; height: 64px; border: 2px solid rgba(255,255,255,.85); transform: translateY(-50%); }
 .pitch-inner::before { left: -2px; border-left: 0; }
 .pitch-inner::after { right: -2px; border-right: 0; }
 .eyebrow { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .12em; font-size: .9rem; opacity: .9; margin: 0 0 2px 22px; }
-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; margin: 0 0 6px 22px; text-wrap: balance; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; margin: 0 0 6px 22px; text-wrap: balance; }
 .lead { margin: 0 0 0 22px; max-width: 58ch; opacity: .95; }
 .board { display: flex; align-items: center; gap: 14px; margin-right: 24px; }
 .ball { width: 86px; height: 86px; filter: drop-shadow(4px 7px 5px rgba(0,0,0,.35)); }
@@ -70,9 +91,9 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 
 .bar > i { display: block; height: 100%; width: 0; background: #f5c518; transition: width .4s ease; }
 
 /* ---------- Registerkarten ---------- */
-nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.tabrow { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+nav.tabs { position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); }
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tabrow { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: thin; }
 .tab { flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--muted); font: 600 .92rem var(--font-body); padding: 8px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
 .tab:hover { background: var(--surface-2); color: var(--ink); }
 .tab[aria-selected="true"] { background: var(--surface); border-color: var(--border); color: var(--ink); box-shadow: 0 1px 0 var(--border); }
@@ -86,25 +107,25 @@ h2 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1; marg
 .sub { color: var(--muted); margin: 0 0 16px; }
 
 /* ---------- Taktiktafel (Merkkasten) ---------- */
-.tafel { background: var(--surface-2); border: 1px solid var(--border); border-left: 5px solid var(--pitch); border-radius: var(--radius); padding: 14px 18px; display: grid; gap: 14px; }
-.tafel-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 28px; }
+.tafel { background: var(--surface-2); border: 1px solid var(--border); border-left: 5px solid var(--pitch); border-radius: var(--radius); padding: 14px 18px; display: grid; grid-gap: 14px; gap: 14px; }
+.tafel-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-gap: 14px 28px; gap: 14px 28px; }
 .rule h3 { margin: 0 0 2px; font-size: 1rem; }
 .rule h3 .abbr { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .06em; background: var(--pitch); color: var(--pitch-ink); padding: 0 7px; border-radius: 4px; margin-left: 6px; }
 .rule p { margin: 0 0 6px; }
 .ex { display: block; overflow-x: auto; padding: 2px 0; font-size: 1.05rem; }
 .note { font-size: .9rem; color: var(--muted); margin: 0; }
 .instr { margin: 18px 0 8px; }
-.beispiel { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; }
+.beispiel { display: grid; grid-template-columns: auto 1fr; grid-gap: 4px 12px; gap: 4px 12px; align-items: center; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; }
 .beispiel b { font-size: .9rem; color: var(--muted); }
 .beispiel .ex { min-width: 0; }
 
 /* ---------- Aufgabenkarten ---------- */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); grid-gap: 12px; gap: 12px; }
 .subhead { grid-column: 1 / -1; margin: 10px 0 0; font-weight: 600; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 10px; align-content: start; min-width: 0; transition: border-color .2s; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: grid; grid-gap: 10px; gap: 10px; align-content: start; min-width: 0; transition: border-color .2s; }
 .card.ok { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
 .card > * { min-width: 0; }
-.card-top { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: 52px; }
+.card-top { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; grid-gap: 6px; gap: 6px; min-height: 52px; }
 .letter { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; color: var(--label); }
 .task { font-size: 1.12rem; overflow-x: auto; min-width: 0; }
 .goal { font-family: var(--font-display); font-weight: 700; color: var(--good); letter-spacing: .06em; font-size: .95rem; }
@@ -137,20 +158,20 @@ h2 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1; marg
 .howto { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 18px; font-size: .92rem; color: var(--muted); }
 .howto code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--surface-2); color: var(--ink); padding: 0 5px; border-radius: 4px; }
 .done-banner { margin: 16px 0 0; padding: 12px 16px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-footer { border-top: 1px solid var(--border); padding-block: 18px 28px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: center; }
-.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: #101a13; color: #f5c518; font-family: var(--font-display); font-weight: 700; letter-spacing: .08em; font-size: 1.4rem; padding: 8px 22px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; }
+footer { border-top: 1px solid var(--border); padding-top: 18px; padding-bottom: 28px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: center; }
+.toast { position: fixed; left: 50%; bottom: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: #101a13; color: #f5c518; font-family: var(--font-display); font-weight: 700; letter-spacing: .08em; font-size: 1.4rem; padding: 8px 22px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 mjx-container[jax="SVG"] { margin: 0 !important; }
 .pts { margin-top: 6px; font-family: var(--font-display); letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; color: #b8c9bc; }
 .pts b { color: #f5c518; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.rules { margin: 0; padding-left: 1.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2px 28px; }
+.rules { margin: 0; padding-left: 1.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); grid-gap: 2px 28px; gap: 2px 28px; }
 .rules b { font-variant-numeric: tabular-nums; }
 .gamebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 16px 0 10px; }
 .gamebar .stat { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .04em; }
 .gamebar .stat b { color: var(--label); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 .gamebar .btn { margin-left: auto; font-size: 1rem; padding: 10px 16px; }
 .btn[disabled] { opacity: .55; cursor: not-allowed; }
-#pitch { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 720 / 450; border-radius: var(--radius); border: 1px solid var(--border); background: #2e7d32; touch-action: manipulation; cursor: crosshair; margin-inline: auto; }
+#pitch { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 720 / 450; border-radius: var(--radius); border: 1px solid var(--border); background: #2e7d32; touch-action: manipulation; cursor: crosshair; margin-left: auto; margin-right: auto; }
 @media (max-width: 640px) {
   .pitch-inner { grid-template-columns: 1fr; padding: 14px 16px; }
   .pitch-inner::before, .pitch-inner::after { display: none; }
@@ -781,7 +802,7 @@ updateGameUI();
 function typesetAll() {
   if (!window.MathJax || !MathJax.tex2svg) return;
   document.querySelectorAll(".m[data-tex]").forEach(el => {
-    try { const node = MathJax.tex2svg(el.dataset.tex, { display: false }); el.replaceChildren(node); el.removeAttribute("data-tex"); } catch (e) {}
+    try { const node = MathJax.tex2svg(el.dataset.tex, { display: false }); el.textContent = ""; el.appendChild(node); el.removeAttribute("data-tex"); } catch (e) {}
   });
   try { MathJax.startup.document.clear(); MathJax.startup.document.updateDocument(); } catch (e) {}
 }
