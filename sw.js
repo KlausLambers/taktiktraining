@@ -2,7 +2,7 @@
    Beim Installieren werden alle Dateien der App in einen Cache gelegt; danach kommen sie aus dem Cache,
    auch ohne Internet. Neue Version veröffentlichen: VERSION erhöhen, dann holt sich das iPad beim
    nächsten Start mit Internet die neuen Dateien (beim übernächsten Start sind sie aktiv). */
-const VERSION = "taktiktraining-1.1";
+const VERSION = "taktiktraining-1.2";
 const DATEIEN = [
   "./",
   "index.html",
@@ -27,7 +27,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((namen) => Promise.all(namen.filter((n) => n !== VERSION).map((n) => caches.delete(n))))
+      // nur eigene alte Caches löschen: andere Apps auf derselben Adresse (github.io) teilen sich den Cache-Speicher
+      .then((namen) => Promise.all(namen.filter((n) => n.startsWith("taktiktraining-") && n !== VERSION).map((n) => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });
