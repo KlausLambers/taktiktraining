@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jojos Taktiktraining</title>
+<!-- iPad/iPhone: als App vom Home-Bildschirm starten (Vollbild, eigenes Symbol) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taktiktraining">
+<meta name="theme-color" content="#2E7D32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>
 /* Ältere WebViews (z. B. Android 7, Chrome 64) kennen "gap" bei Flexbox noch nicht (erst ab Chrome 84).
@@ -858,5 +866,12 @@ window.MathJax = {
 </script>
 <script src="mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js';document.body.appendChild(s);"></script>
 
+<script>
+/* Offline-Betrieb im Browser (iPad): Service Worker speichert alle Dateien beim ersten Laden.
+   Nicht in der Android-App: dort liefert die WebView-Hülle die Dateien selbst aus. */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") &&location.hostname !== "appassets.androidplatform.net") {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
 </body>
 </html>
