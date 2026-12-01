@@ -531,6 +531,47 @@ function toast(t) {
   const el = document.getElementById("toast"); el.textContent = t; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1300);
 }
+/* Belohnung: der Motto-Ball fällt von oben ins Bild und springt am unteren Rand wie ein Basketball */
+var bounceRun = null;
+function bounceBall() {
+  const src = document.querySelector("img.ball"); if (!src) return;
+  if (bounceRun) bounceRun.stop();
+  const size = Math.round(Math.min(110, Math.max(70, innerWidth * .11)));
+  const ball = document.createElement("img"); ball.src = src.src; ball.alt = "";
+  const shadow = document.createElement("div");
+  ball.style.cssText = `position:fixed;left:0;top:0;width:${size}px;height:${size}px;max-width:none;z-index:50;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(3px 5px 4px rgba(0,0,0,.3))`;
+  shadow.style.cssText = `position:fixed;left:0;top:0;width:${size}px;height:${Math.round(size * .22)}px;border-radius:50%;background:rgba(0,0,0,.35);z-index:49;pointer-events:none;will-change:transform,opacity`;
+  document.body.appendChild(shadow); document.body.appendChild(ball);
+  const G2 = 2600, BOUNCE = .62;               // Fallbeschleunigung (px/s²), Rückprall-Faktor
+  let x = innerWidth * (.2 + Math.random() * .5), y = -size, vx = (Math.random() < .5 ? -1 : 1) * (60 + Math.random() * 60), vy = 0;
+  let rot = 0, squash = 0, resting = 0, last = null, raf = 0;
+  function stop() { cancelAnimationFrame(raf); ball.remove(); shadow.remove(); if (bounceRun === run) bounceRun = null; }
+  function frame(t) {
+    const dt = last === null ? 0 : Math.min(.033, (t - last) / 1000); last = t;
+    const floor = innerHeight - size - 6;
+    if (!resting) {
+      vy += G2 * dt; y += vy * dt; x += vx * dt;
+      if (x < 0) { x = 0; vx = -vx; } else if (x > innerWidth - size) { x = innerWidth - size; vx = -vx; }
+      if (y >= floor) {
+        y = floor; squash = .1;
+        if (vy < 280) { resting = t; vy = 0; } else { vy = -vy * BOUNCE; vx *= .85; }
+      }
+    }
+    rot += vx * dt * 360 / (Math.PI * size);
+    squash = Math.max(0, squash - dt);
+    const k = squash / .1, sy = 1 - .22 * k, sx = 1 + .14 * k;
+    const fade = resting ? Math.max(0, 1 - (t - resting) / 450) : 1;
+    ball.style.transform = `translate3d(${x}px,${y + size * (1 - sy)}px,0) scale(${sx},${sy}) rotate(${rot}deg)`;
+    ball.style.transformOrigin = "50% 100%"; ball.style.opacity = fade;
+    const h = Math.max(0, floor - y), s = Math.max(.35, 1 - h / innerHeight);
+    shadow.style.transform = `translate3d(${x}px,${innerHeight - size * .2}px,0) scale(${s * .8},${s})`;
+    shadow.style.opacity = (y < 0 ? 0 : s) * fade;
+    if (resting && fade <= 0) { stop(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  const run = { stop: stop }; bounceRun = run;
+  raf = requestAnimationFrame(frame);
+}
 function setFb(el, kind, text) { el.hidden = false; el.className = "fb " + kind; el.textContent = text; }
 function fmt(f) {
   if (f.d === 1) return String(f.n).replace("-", "−");
@@ -566,6 +607,7 @@ main.addEventListener("submit", e => {
     const ptxt = plus ? ` +${plus} Punkte${extra.length ? " (" + extra.join(", ") + ")" : ""}.` : "";
     setFb(fb, "ok", (got.reduced ? "Tor! Richtig gerechnet." : `Tor! Richtig – kürze aber noch: ${fmt(exp)}.`) + ptxt);
     if (!wasSolved) toast((Math.random() < .5 ? "TOOOR!" : "DRIN!") + " +" + plus);
+    bounceBall();
     return;
   }
   if (!solved[id]) { S.tries[id] = (S.tries[id] || 0) + 1; S.streak = 0; save(); }
